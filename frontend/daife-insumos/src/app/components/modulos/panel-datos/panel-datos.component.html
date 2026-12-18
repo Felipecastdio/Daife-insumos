@@ -1,0 +1,95 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Panel de datos</h2>
+    <p class="page-subtitle">
+      Consulta sencilla de movimientos de ventas, compras e inventario.
+    </p>
+  </div>
+
+  <div class="card-padded w-full">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+      <div class="md:col-span-7">
+        <label for="buscar-movimiento" class="form-label mb-1.5">
+          Buscar movimiento
+        </label>
+        <input
+          id="buscar-movimiento"
+          type="text"
+          placeholder="Folio, detalle o estado..."
+          [value]="textoBusqueda()"
+          (input)="textoBusqueda.set($any($event.target).value)"
+          class="form-input"
+        />
+      </div>
+
+      <div class="md:col-span-3">
+        <label for="filtro-modulo" class="form-label mb-1.5">
+          Modulo
+        </label>
+        <select
+          id="filtro-modulo"
+          [value]="moduloSeleccionado()"
+          (change)="moduloSeleccionado.set($any($event.target).value)"
+          class="form-input"
+        >
+          <option value="Todos">Todos</option>
+          <option value="Ventas">Ventas</option>
+          <option value="Compras">Compras</option>
+          <option value="Inventario">Inventario</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <button
+          type="button"
+          (click)="limpiarFiltros()"
+          class="btn-secondary w-full"
+        >
+          Limpiar filtros
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-5 pt-4 border-t border-neutral-200 flex items-center justify-between text-xs">
+      <span class="font-mono text-neutral-500">
+        {{ movimientosFiltrados().length }} de {{ movimientos.length }} registros
+      </span>
+      <span class="text-neutral-400">Datos de ejemplo</span>
+    </div>
+
+    <div class="table-wrapper mt-3">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Folio</th>
+            <th>Modulo</th>
+            <th>Detalle</th>
+            <th>Valor</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (filaMovimiento of movimientosFiltrados(); track filaMovimiento.folioMovimiento) {
+            <tr>
+              <td class="font-mono text-xs whitespace-nowrap">{{ filaMovimiento.folioMovimiento }}</td>
+              <td class="text-sm whitespace-nowrap">{{ filaMovimiento.moduloOrigen }}</td>
+              <td class="text-sm">{{ filaMovimiento.detalleMovimiento }}</td>
+              <td class="font-mono text-xs whitespace-nowrap">{{ filaMovimiento.valorMovimiento }}</td>
+              <td class="whitespace-nowrap">
+                <span [class]="obtenerClaseBadge(filaMovimiento.estadoMovimiento)">
+                  {{ filaMovimiento.estadoMovimiento }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="px-4 py-8 text-center text-sm text-neutral-400">
+                No hay movimientos que coincidan con los filtros actuales.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

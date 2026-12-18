@@ -1,0 +1,87 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Panel General</h2>
+    <p class="page-subtitle">
+      Resumen rapido de ventas, inventario, compras y actividad de DAIFE Insumos
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 w-full">
+    @for (tarjeta of tarjetasResumen; track tarjeta.tituloTarjeta) {
+      <div class="kpi-card">
+        <div>
+          <p class="kpi-label">{{ tarjeta.tituloTarjeta }}</p>
+          <p class="kpi-value">{{ tarjeta.valorIndicador }}</p>
+          <p class="kpi-detail">{{ tarjeta.detalleIndicador }}</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-neutral-100">
+          <a
+            [routerLink]="tarjeta.rutaDestino"
+            class="text-xs font-medium text-neutral-700 hover:text-neutral-950 transition-colors"
+          >
+            {{ tarjeta.textoEnlace }} →
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 w-full">
+    <div class="card xl:col-span-8">
+      <div class="card-header">
+        <h3 class="card-title">Movimientos recientes</h3>
+        <span class="text-xs text-neutral-400 font-mono">Hoy</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Modulo</th>
+              <th>Detalle</th>
+              <th>Valor</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (movimiento of movimientosRecientes; track movimiento.folioMovimiento) {
+              <tr>
+                <td class="font-mono text-xs">{{ movimiento.folioMovimiento }}</td>
+                <td class="font-mono text-xs">{{ movimiento.moduloOrigen }}</td>
+                <td class="font-mono text-xs">{{ movimiento.descripcionMovimiento }}</td>
+                <td class="font-mono text-xs">{{ movimiento.montoMovimiento }}</td>
+                <td class="font-mono text-xs">
+                  <span [class]="movimiento.estadoMovimiento === 'Completado' ? 'badge-dark' : 'badge-muted'">
+                    {{ movimiento.estadoMovimiento }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-padded xl:col-span-4">
+      <h3 class="card-title mb-4">Accesos rapidos</h3>
+      <div class="space-y-2.5">
+        <a routerLink="/ventas" class="quick-link">
+          <span class="text-sm font-medium text-neutral-800">Registrar nueva venta</span>
+          <span class="text-xs font-mono text-neutral-500">/ventas</span>
+        </a>
+        <a routerLink="/compras" class="quick-link">
+          <span class="text-sm font-medium text-neutral-800">Nueva orden de compra</span>
+          <span class="text-xs font-mono text-neutral-500">/compras</span>
+        </a>
+        <a routerLink="/productos" class="quick-link">
+          <span class="text-sm font-medium text-neutral-800">Catalogo y precios</span>
+          <span class="text-xs font-mono text-neutral-500">/productos</span>
+        </a>
+        <a routerLink="/inventario" class="quick-link">
+          <span class="text-sm font-medium text-neutral-800">Alertas de stock minimo</span>
+          <span class="text-xs font-mono text-neutral-500">/inventario</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

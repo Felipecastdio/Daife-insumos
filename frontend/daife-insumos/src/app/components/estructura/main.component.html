@@ -1,0 +1,19 @@
+<div class="app-shell">
+  <app-nav [menuAbierto]="menuAbierto()" />
+
+  <div class="app-content-wrapper">
+    <app-header
+      tituloCabecera="DAIFE Insumos"
+      [menuAbierto]="menuAbierto()"
+      (alternarMenu)="cambiarEstadoMenu()"
+    />
+
+    <main class="app-main">
+      <div class="w-full flex-1">
+        <router-outlet />
+      </div>
+    </main>
+
+    <app-footer />
+  </div>
+</div>

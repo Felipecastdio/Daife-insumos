@@ -1,0 +1,180 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Modulo de Ventas</h2>
+    <p class="page-subtitle">
+      Registro de ventas y consulta del historial de transacciones
+    </p>
+  </div>
+
+  <div class="tabs-bar">
+    @for (pestana of ['Registro de Venta', 'Historial de Ventas']; track pestana) {
+      <button
+        type="button"
+        (click)="cambiarPestana(pestana)"
+        [class]="'tab-btn ' + (pestanaActiva() === pestana ? 'tab-btn-active' : 'tab-btn-inactive')"
+      >
+        {{ pestana }}
+      </button>
+    }
+  </div>
+
+  @if (pestanaActiva() === 'Registro de Venta') {
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 w-full">
+      <div class="card-padded xl:col-span-8">
+        <h3 class="card-title mb-4">Seleccion de insumos y cantidades</h3>
+        <div class="space-y-3">
+          @for (producto of productos(); track producto.codigoSku) {
+            <div class="flex items-center gap-3 p-3 bg-neutral-50 rounded border border-neutral-200">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-neutral-700">{{ producto.nombreProducto }}</p>
+                <p class="text-xs font-mono text-neutral-500">\${{ producto.precioUnitario | number }}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  (click)="modificarCantidad(producto.codigoSku, -1)"
+                  class="btn-qty-minus"
+                >
+                  −
+                </button>
+                <span class="w-8 text-center text-sm font-mono font-semibold">
+                  {{ obtenerCantidad(producto.codigoSku) }}
+                </span>
+                <button
+                  type="button"
+                  (click)="modificarCantidad(producto.codigoSku, 1)"
+                  class="btn-qty-plus"
+                >
+                  +
+                </button>
+              </div>
+              <div class="w-24 text-right text-sm font-mono font-semibold text-neutral-700 shrink-0">
+                \${{ obtenerCantidad(producto.codigoSku) * producto.precioUnitario | number }}
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card-padded xl:col-span-4">
+        <h3 class="card-title mb-4">Datos de la venta</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="form-label">Cliente</label>
+            <select class="form-input">
+              <option>Ana Garcia</option>
+              <option>Pedro Ruiz</option>
+              <option>Sandra Mora</option>
+              <option>Jorge Diaz</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Vendedor</label>
+            <select class="form-input">
+              <option>Carlos Lopez</option>
+              <option>Maria Torres</option>
+              <option>Luis Martinez</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Fecha</label>
+            <input type="date" value="2026-12-14" class="form-input" />
+          </div>
+
+          <div class="border-t border-neutral-200 pt-3">
+            <div class="flex justify-between text-sm text-neutral-500 mb-1">
+              <span>Subtotal</span>
+              <span class="font-mono">\${{ subtotalVenta() | number }}</span>
+            </div>
+            <div class="flex justify-between text-sm text-neutral-500 mb-3">
+              <span>IVA ({{ porcentajeIvaAplicado }}%)</span>
+              <span class="font-mono">\${{ valorIva() | number }}</span>
+            </div>
+            <div class="flex justify-between font-bold text-neutral-800">
+              <span>Total</span>
+              <span class="font-mono">\${{ totalConIva() | number }}</span>
+            </div>
+          </div>
+
+          @if (ventaConfirmada()) {
+            <div class="alert-info">
+              ✓ Venta confirmada. Comprobante generado automaticamente.
+            </div>
+          }
+
+          <button
+            type="button"
+            (click)="registrarVenta()"
+            class="btn-primary w-full"
+          >
+            Confirmar venta
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (pestanaActiva() === 'Historial de Ventas') {
+    <div class="card w-full">
+      <div class="px-5 py-4 border-b border-neutral-100">
+        <div class="flex flex-wrap gap-3 items-end">
+          <div class="flex-1 min-w-36">
+            <label class="form-label">Desde</label>
+            <input type="date" value="2026-12-01" class="form-input" />
+          </div>
+          <div class="flex-1 min-w-36">
+            <label class="form-label">Hasta</label>
+            <input type="date" value="2026-12-14" class="form-input" />
+          </div>
+          <div class="flex-1 min-w-36">
+            <label class="form-label">Buscar cliente/insumo</label>
+            <input type="text" placeholder="Buscar..." class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Usuario</label>
+            <select class="border border-neutral-300 rounded px-3 py-2 text-sm text-neutral-800 bg-white">
+              <option>Todos</option>
+              <option>Carlos Lopez</option>
+              <option>Maria Torres</option>
+              <option>Luis Martinez</option>
+            </select>
+          </div>
+          <button type="button" class="btn-secondary">
+            Filtrar
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha</th>
+              <th>Vendedor</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (filaVenta of historialVentas(); track filaVenta.folioVenta) {
+              <tr>
+                <td class="font-mono text-xs">{{ filaVenta.folioVenta }}</td>
+                <td class="font-mono text-xs">{{ filaVenta.fechaVenta }}</td>
+                <td class="font-mono text-xs">{{ filaVenta.nombreVendedor }}</td>
+                <td class="font-mono text-xs">{{ filaVenta.nombreCliente }}</td>
+                <td class="font-mono text-xs">{{ filaVenta.totalVenta }}</td>
+                <td class="font-mono text-xs">
+                  <span [class]="filaVenta.estadoVenta === 'Completado' ? 'badge-dark' : 'badge-muted'">
+                    {{ filaVenta.estadoVenta }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

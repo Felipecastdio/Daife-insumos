@@ -1,0 +1,116 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Gestion de Clientes</h2>
+    <p class="page-subtitle">
+      Registro de talleres y clientes frecuentes junto con su historial de pedidos
+    </p>
+  </div>
+
+  <div class="tabs-bar">
+    @for (pestana of ['Directorio de Clientes', 'Historial por Cliente']; track pestana) {
+      <button
+        type="button"
+        (click)="cambiarPestana(pestana)"
+        [class]="'tab-btn ' + (pestanaActiva() === pestana ? 'tab-btn-active' : 'tab-btn-inactive')"
+      >
+        {{ pestana }}
+      </button>
+    }
+  </div>
+
+  @if (pestanaActiva() === 'Directorio de Clientes') {
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div class="card-padded lg:col-span-2">
+        <h3 class="card-title mb-4">Nuevo Cliente</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="form-label">Nombre completo</label>
+            <input type="text" placeholder="Ej. Ana Garcia" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Taller o negocio</label>
+            <input type="text" placeholder="Ej. Confecciones Estilo" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Telefono</label>
+            <input type="text" placeholder="Ej. 312 450 9087" class="form-input" />
+          </div>
+
+          @if (registroGuardado()) {
+            <div class="alert-info">
+              Cliente guardado correctamente.
+            </div>
+          }
+
+          <button type="button" (click)="registrarCliente()" class="btn-primary">
+            Guardar cambios
+          </button>
+        </div>
+      </div>
+
+      <div class="card lg:col-span-3">
+        <div class="card-header">
+          <h3 class="card-title">Clientes registrados</h3>
+          <span class="text-xs text-neutral-400 font-mono">{{ clientes().length }} clientes</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Taller</th>
+                <th>Pedidos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cliente of clientes(); track cliente.idCliente) {
+                <tr>
+                  <td class="font-mono text-xs">{{ cliente.idCliente }}</td>
+                  <td class="font-mono text-xs">
+                    <div>{{ cliente.nombreCliente }}</div>
+                    <div class="text-neutral-400">{{ cliente.telefonoCliente }}</div>
+                  </td>
+                  <td class="font-mono text-xs">{{ cliente.tallerCliente }}</td>
+                  <td class="font-mono text-xs">{{ cliente.comprasRealizadas }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (pestanaActiva() === 'Historial por Cliente') {
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Ultimos pedidos registrados</h3>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Insumo</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (filaHistorial of historialClientes(); track filaHistorial.folioVenta) {
+              <tr>
+                <td class="font-mono text-xs">{{ filaHistorial.folioVenta }}</td>
+                <td class="font-mono text-xs">{{ filaHistorial.fechaVenta }}</td>
+                <td class="font-mono text-xs">{{ filaHistorial.nombreCliente }}</td>
+                <td class="font-mono text-xs">{{ filaHistorial.nombreInsumo }}</td>
+                <td class="font-mono text-xs">{{ filaHistorial.montoTotal }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

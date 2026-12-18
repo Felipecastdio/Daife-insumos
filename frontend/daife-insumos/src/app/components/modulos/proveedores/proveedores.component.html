@@ -1,0 +1,131 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Gestion de Proveedores</h2>
+    <p class="page-subtitle">
+      Directorio de proveedores de insumos y consulta de historial de compras
+    </p>
+  </div>
+
+  <div class="tabs-bar">
+    @for (pestana of ['Directorio de Proveedores', 'Historial de Compras']; track pestana) {
+      <button
+        type="button"
+        (click)="cambiarPestana(pestana)"
+        [class]="'tab-btn ' + (pestanaActiva() === pestana ? 'tab-btn-active' : 'tab-btn-inactive')"
+      >
+        {{ pestana }}
+      </button>
+    }
+  </div>
+
+  @if (pestanaActiva() === 'Directorio de Proveedores') {
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div class="card-padded lg:col-span-2">
+        <h3 class="card-title mb-4">Nuevo Proveedor</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="form-label">Razon social / Nombre</label>
+            <input type="text" placeholder="Ej. Textiles Andinos S.A.S." class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Persona de contacto</label>
+            <input type="text" placeholder="Ej. Andres Gomez" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Telefono</label>
+            <input type="text" placeholder="Ej. +57 310 555 0192" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Insumos principales</label>
+            <input type="text" placeholder="Ej. Hilos, cierres, elasticos" class="form-input" />
+          </div>
+
+          @if (registroGuardado()) {
+            <div class="alert-info">
+              Proveedor registrado correctamente.
+            </div>
+          }
+
+          <button type="button" (click)="registrarProveedor()" class="btn-primary">
+            Guardar cambios
+          </button>
+        </div>
+      </div>
+
+      <div class="card lg:col-span-3">
+        <div class="px-5 py-4 border-b border-neutral-100 flex flex-wrap items-center justify-between gap-3">
+          <h3 class="card-title">Proveedores activos</h3>
+          <input
+            type="text"
+            placeholder="Buscar proveedor o insumo..."
+            [value]="textoBusqueda()"
+            (input)="textoBusqueda.set($any($event.target).value)"
+            class="border border-neutral-300 rounded px-3 py-1.5 text-xs text-neutral-800 bg-white focus:outline-none focus:ring-2 focus:ring-neutral-400"
+          />
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Proveedor</th>
+                <th>Contacto</th>
+                <th>Insumos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (proveedor of proveedoresFiltrados(); track proveedor.idProveedor) {
+                <tr>
+                  <td class="font-mono text-xs">{{ proveedor.idProveedor }}</td>
+                  <td class="font-mono text-xs">{{ proveedor.nombreProveedor }}</td>
+                  <td class="font-mono text-xs">
+                    <div>{{ proveedor.personaContacto }}</div>
+                    <div class="text-neutral-400">{{ proveedor.telefonoProveedor }}</div>
+                  </td>
+                  <td class="font-mono text-xs">{{ proveedor.insumosPrincipales }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (pestanaActiva() === 'Historial de Compras') {
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Ordenes a proveedores</h3>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha</th>
+              <th>Proveedor</th>
+              <th>Total</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (compra of historialCompras(); track compra.folioCompra) {
+              <tr>
+                <td class="font-mono text-xs">{{ compra.folioCompra }}</td>
+                <td class="font-mono text-xs">{{ compra.fechaCompra }}</td>
+                <td class="font-mono text-xs">{{ compra.nombreProveedor }}</td>
+                <td class="font-mono text-xs">{{ compra.costoTotal }}</td>
+                <td class="font-mono text-xs">
+                  <span [class]="compra.estadoEntrega === 'Recibido' ? 'badge-dark' : 'badge-muted'">
+                    {{ compra.estadoEntrega }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

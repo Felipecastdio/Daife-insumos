@@ -1,0 +1,78 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Reportes y Estadisticas</h2>
+    <p class="page-subtitle">
+      Indicadores consolidados de ventas, inventario y compras a proveedores
+    </p>
+  </div>
+
+  <div class="tabs-bar">
+    @for (pestana of ['Ventas', 'Inventario', 'Compras']; track pestana) {
+      <button
+        type="button"
+        (click)="cambiarPestana(pestana)"
+        [class]="'tab-btn ' + (pestanaActiva() === pestana ? 'tab-btn-active' : 'tab-btn-inactive')"
+      >
+        {{ pestana }}
+      </button>
+    }
+  </div>
+
+  @if (pestanaActiva() === 'Ventas') {
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="kpi-card-compact">
+        <p class="kpi-label">Ventas del mes</p>
+        <p class="kpi-value">$286,400</p>
+        <p class="kpi-detail">Corte mensual</p>
+      </div>
+      <div class="kpi-card-compact">
+        <p class="kpi-label">Ordenes facturadas</p>
+        <p class="kpi-value">89</p>
+        <p class="kpi-detail">Promedio $3,218 por orden</p>
+      </div>
+      <div class="kpi-card-compact">
+        <p class="kpi-label">Insumo mas vendido</p>
+        <p class="text-lg font-bold text-neutral-800 mt-1">Hilo Poliester #40</p>
+        <p class="kpi-detail">310 unidades despachadas</p>
+      </div>
+    </div>
+  }
+
+  @if (pestanaActiva() === 'Inventario') {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="card-padded">
+        <h3 class="card-title mb-2">Rotacion de existencias</h3>
+        <p class="text-sm text-neutral-600">
+          148 referencias activas con 2 articulos por debajo del stock minimo configurado.
+        </p>
+      </div>
+      <div class="card-padded">
+        <h3 class="card-title mb-2">Valoracion estimada</h3>
+        <p class="text-2xl font-bold text-neutral-800 font-mono">$1,284,500</p>
+        <p class="kpi-detail">Calculado sobre costo unitario vigente</p>
+      </div>
+    </div>
+  }
+
+  @if (pestanaActiva() === 'Compras') {
+    <div class="card-padded">
+      <h3 class="card-title mb-4">Participacion por proveedor</h3>
+      <div class="space-y-4">
+        @for (item of participacionProveedores; track item.nombreProveedor) {
+          <div>
+            <div class="flex justify-between text-xs font-mono text-neutral-700 mb-1">
+              <span>{{ item.nombreProveedor }}</span>
+              <span>{{ item.porcentajeParticipacion }}% · {{ item.montoTotal }}</span>
+            </div>
+            <div class="w-full h-2 bg-neutral-100 rounded overflow-hidden">
+              <div
+                class="h-full bg-neutral-900 rounded"
+                [style.width.%]="item.porcentajeParticipacion"
+              ></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

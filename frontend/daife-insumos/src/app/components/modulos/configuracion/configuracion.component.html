@@ -1,0 +1,48 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Configuracion del Sistema</h2>
+    <p class="page-subtitle">
+      Parametros generales del negocio, impuestos y alertas de inventario
+    </p>
+  </div>
+
+  <div class="card-padded max-w-2xl">
+    <h3 class="card-title mb-4">Datos generales de DAIFE Insumos</h3>
+    <div class="space-y-3">
+      <div>
+        <label class="form-label">Nombre comercial</label>
+        <input type="text" value="DAIFE Insumos" class="form-input" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="form-label">IVA por defecto (%)</label>
+          <input type="number" [value]="porcentajeIvaDefecto" class="form-input" />
+        </div>
+        <div>
+          <label class="form-label">Moneda de visualizacion</label>
+          <select class="form-input" [value]="monedaDefecto">
+            <option value="COP">COP ($)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-neutral-700 pt-1 cursor-pointer">
+        <input type="checkbox" checked class="rounded border-neutral-300" />
+        Mostrar alerta visual cuando un insumo este por debajo del stock minimo
+      </label>
+
+      @if (configuracionGuardada()) {
+        <div class="alert-info">
+          Configuracion guardada correctamente.
+        </div>
+      }
+
+      <div class="pt-2">
+        <button type="button" (click)="guardarConfiguracion()" class="btn-primary">
+          Guardar cambios
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

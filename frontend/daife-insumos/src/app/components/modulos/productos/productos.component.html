@@ -1,0 +1,128 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Catalogo de Productos</h2>
+    <p class="page-subtitle">
+      Registro de insumos y actualizacion de precios del catalogo
+    </p>
+  </div>
+
+  <div class="tabs-bar">
+    @for (pestana of ['Registro de Productos', 'Actualizacion de Precios']; track pestana) {
+      <button
+        type="button"
+        (click)="cambiarPestana(pestana)"
+        [class]="'tab-btn ' + (pestanaActiva() === pestana ? 'tab-btn-active' : 'tab-btn-inactive')"
+      >
+        {{ pestana }}
+      </button>
+    }
+  </div>
+
+  @if (pestanaActiva() === 'Registro de Productos') {
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div class="card-padded lg:col-span-2">
+        <h3 class="card-title mb-4">Nuevo Producto</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="form-label">Nombre del producto</label>
+            <input type="text" placeholder="Ej. Cierre metalico 20cm" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Categoria</label>
+            <select class="form-input">
+              <option>Hilos y Telas</option>
+              <option>Botones y Cierres</option>
+              <option>Accesorios de Confeccion</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="form-label">Precio ($)</label>
+              <input type="number" placeholder="500" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Stock inicial</label>
+              <input type="number" placeholder="20" class="form-input" />
+            </div>
+          </div>
+
+          @if (registroGuardado()) {
+            <div class="alert-info">
+              Producto registrado correctamente.
+            </div>
+          }
+
+          <button type="button" (click)="guardarProducto()" class="btn-primary">
+            Guardar cambios
+          </button>
+        </div>
+      </div>
+
+      <div class="card lg:col-span-3">
+        <div class="card-header">
+          <h3 class="card-title">Catalogo de insumos</h3>
+          <span class="text-xs text-neutral-400 font-mono">{{ productos().length }} productos</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Codigo</th>
+                <th>Producto</th>
+                <th>Categoria</th>
+                <th>Precio</th>
+                <th>Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (producto of productos(); track producto.codigoSku) {
+                <tr>
+                  <td class="font-mono text-xs">{{ producto.codigoSku }}</td>
+                  <td class="font-mono text-xs">{{ producto.nombreProducto }}</td>
+                  <td class="font-mono text-xs">{{ producto.categoriaProducto }}</td>
+                  <td class="font-mono text-xs">{{ producto.precioFormateado }}</td>
+                  <td class="font-mono text-xs">{{ producto.stockDisponible }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (pestanaActiva() === 'Actualizacion de Precios') {
+    <div class="card-padded max-w-lg">
+      <h3 class="card-title mb-4">Modificar Precio de Producto</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="form-label">Seleccionar producto</label>
+          <select class="form-input">
+            <option>Aguja Industrial #18 ($420)</option>
+            <option>Botones Plastico 15mm ($580)</option>
+            <option>Hilo Poliester Negro #40 ($760)</option>
+            <option>Elastico 2cm Negro ($390)</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Nuevo precio ($)</label>
+          <input type="number" placeholder="Ej. 450" class="form-input" />
+        </div>
+        <div>
+          <label class="form-label">Motivo del ajuste</label>
+          <input type="text" placeholder="Ej. Ajuste por lista de proveedor" class="form-input" />
+        </div>
+
+        @if (registroGuardado()) {
+          <div class="alert-info">
+            Precio actualizado correctamente.
+          </div>
+        }
+
+        <button type="button" (click)="guardarProducto()" class="btn-primary">
+          Guardar cambios
+        </button>
+      </div>
+    </div>
+  }
+</div>

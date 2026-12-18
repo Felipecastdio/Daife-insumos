@@ -1,0 +1,135 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Modulo de Inventario</h2>
+    <p class="page-subtitle">
+      Control de existencias y configuracion de alertas de stock minimo
+    </p>
+  </div>
+
+  <div class="tabs-bar">
+    @for (pestana of ['Existencias y Movimientos', 'Configuracion Stock Minimo']; track pestana) {
+      <button
+        type="button"
+        (click)="cambiarPestana(pestana)"
+        [class]="'tab-btn ' + (pestanaActiva() === pestana ? 'tab-btn-active' : 'tab-btn-inactive')"
+      >
+        {{ pestana }}
+      </button>
+    }
+  </div>
+
+  @if (pestanaActiva() === 'Existencias y Movimientos') {
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="kpi-card-compact">
+        <p class="kpi-label">Total de productos</p>
+        <p class="kpi-value">148</p>
+        <p class="kpi-detail">Insumos registrados</p>
+      </div>
+      <div class="kpi-card-compact">
+        <p class="kpi-label">Valor total del inventario</p>
+        <p class="kpi-value">$1,284,500</p>
+        <p class="kpi-detail">Costo acumulado</p>
+      </div>
+      <div class="kpi-card-compact">
+        <p class="kpi-label">Productos con stock bajo</p>
+        <p class="kpi-value">{{ alertas().length }}</p>
+        <p class="kpi-detail">Requieren reposicion</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Existencias actuales</h3>
+        <span class="text-xs text-neutral-400 font-mono">Actualizado</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Codigo</th>
+              <th>Producto</th>
+              <th>Stock Actual</th>
+              <th>Stock Minimo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (filaInventario of inventario(); track filaInventario.codigoSku) {
+              <tr>
+                <td class="font-mono text-xs">{{ filaInventario.codigoSku }}</td>
+                <td class="font-mono text-xs">{{ filaInventario.nombreProducto }}</td>
+                <td class="font-mono text-xs">{{ filaInventario.stockDisponible }}</td>
+                <td class="font-mono text-xs">{{ filaInventario.stockMinimo }}</td>
+                <td class="font-mono text-xs">
+                  <span [class]="filaInventario.estadoStock === 'Normal' ? 'badge-dark' : 'badge-muted'">
+                    {{ filaInventario.estadoStock }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (pestanaActiva() === 'Configuracion Stock Minimo') {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card-padded">
+        <h3 class="card-title mb-4">Definir Stock Minimo</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="form-label">Producto</label>
+            <select class="form-input">
+              <option>Aguja Industrial #18</option>
+              <option>Botones Plastico 15mm</option>
+              <option>Hilo Poliester Negro #40</option>
+              <option>Elastico 2cm Negro</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Cantidad minima permitida</label>
+            <input type="number" [value]="stockMinimoDefecto" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Observaciones</label>
+            <input
+              type="text"
+              placeholder="Ej. Solicitar al proveedor con 5 dias de anticipacion"
+              class="form-input"
+            />
+          </div>
+
+          @if (configuracionGuardada()) {
+            <div class="alert-info">
+              Configuracion guardada correctamente.
+            </div>
+          }
+
+          <button type="button" (click)="guardarStockMinimo()" class="btn-primary">
+            Guardar cambios
+          </button>
+        </div>
+      </div>
+
+      <div class="card-padded">
+        <h3 class="card-title mb-3">Alertas activas</h3>
+        <div class="space-y-2.5">
+          @for (alerta of alertas(); track alerta.idProducto) {
+            <div class="flex items-center justify-between p-3 bg-neutral-50 border border-neutral-200 rounded">
+              <div>
+                <p class="text-sm font-medium text-neutral-800">{{ alerta.nombreProducto }}</p>
+                <p class="text-xs text-neutral-500 font-mono">
+                  Actual: {{ alerta.stockActual }} · Minimo: {{ alerta.stockMinimo }}
+                </p>
+              </div>
+              <span class="badge-muted">
+                Stock Bajo
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

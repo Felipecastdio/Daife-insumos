@@ -1,0 +1,168 @@
+<div class="w-full">
+  <div class="page-header">
+    <h2 class="page-title">Gestion de Usuarios</h2>
+    <p class="page-subtitle">
+      Administracion de roles, permisos y registro de usuarios del sistema
+    </p>
+  </div>
+
+  <div class="tabs-bar">
+    @for (pestana of ['Registro de Usuarios', 'Gestion de Roles y Permisos']; track pestana) {
+      <button
+        type="button"
+        (click)="cambiarPestana(pestana)"
+        [class]="'tab-btn ' + (pestanaActiva() === pestana ? 'tab-btn-active' : 'tab-btn-inactive')"
+      >
+        {{ pestana }}
+      </button>
+    }
+  </div>
+
+  @if (pestanaActiva() === 'Registro de Usuarios') {
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div class="card-padded lg:col-span-2">
+        <h3 class="card-title mb-4">Nuevo Usuario</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="form-label">Nombre completo</label>
+            <input type="text" placeholder="Ej. Juan Perez" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Correo electronico</label>
+            <input type="email" placeholder="correo@daife.com" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Contrasena</label>
+            <input type="password" placeholder="••••••••" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Rol</label>
+            <select class="form-input">
+              <option value="Administrador">Administrador</option>
+              <option value="Vendedor">Vendedor</option>
+            </select>
+          </div>
+
+          @if (registroGuardado()) {
+            <div class="alert-info">
+              Usuario guardado correctamente.
+            </div>
+          }
+
+          <div class="pt-1">
+            <button type="button" (click)="guardarCambiosUsuario()" class="btn-primary">
+              Guardar cambios
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lg:col-span-3">
+        <div class="card-header">
+          <h3 class="card-title">Usuarios registrados</h3>
+          <span class="text-xs text-neutral-400 font-mono">{{ usuarios().length }} usuarios</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (usuario of usuarios(); track usuario.idUsuario) {
+                <tr>
+                  <td class="font-mono text-xs">{{ usuario.idUsuario }}</td>
+                  <td class="font-mono text-xs">{{ usuario.nombreUsuario }}</td>
+                  <td class="font-mono text-xs">{{ usuario.correoUsuario }}</td>
+                  <td class="font-mono text-xs">{{ usuario.rolUsuario }}</td>
+                  <td class="font-mono text-xs">
+                    <span [class]="usuario.estadoUsuario === 'Activo' ? 'badge-dark' : 'badge-light'">
+                      {{ usuario.estadoUsuario }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (pestanaActiva() === 'Gestion de Roles y Permisos') {
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div class="card-padded lg:col-span-2">
+        <h3 class="card-title mb-4">Asignar Permisos</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="form-label">Seleccionar rol</label>
+            <select class="form-input">
+              <option value="Administrador">Administrador</option>
+              <option value="Vendedor">Vendedor</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label mb-2">Permisos disponibles</label>
+            <div class="space-y-2">
+              @for (permiso of listaPermisos; track permiso) {
+                <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    [checked]="permiso === 'Ver ventas' || permiso === 'Ver reportes'"
+                    class="rounded border-neutral-300"
+                  />
+                  {{ permiso }}
+                </label>
+              }
+            </div>
+          </div>
+
+          @if (registroGuardado()) {
+            <div class="alert-info">
+              Permisos guardados correctamente.
+            </div>
+          }
+
+          <button type="button" (click)="guardarCambiosUsuario()" class="btn-primary">
+            Guardar cambios
+          </button>
+        </div>
+      </div>
+
+      <div class="card lg:col-span-3">
+        <div class="card-header">
+          <h3 class="card-title">Roles del sistema</h3>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rol</th>
+                <th>Usuarios asignados</th>
+                <th>Permisos</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (rol of roles(); track rol.nombreRol) {
+                <tr>
+                  <td class="font-mono text-xs">{{ rol.nombreRol }}</td>
+                  <td class="font-mono text-xs">{{ rol.usuariosAsignados }}</td>
+                  <td class="font-mono text-xs">{{ rol.cantidadPermisos }}</td>
+                  <td class="font-mono text-xs">
+                    <span class="badge-dark">{{ rol.estadoRol }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+</div>
